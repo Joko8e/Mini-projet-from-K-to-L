@@ -1,124 +1,167 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
+import './App.css';
+
+const PeonySVG = ({ className }) => (
+  <svg 
+    viewBox="0 0 100 100" 
+    className={`peony-bg ${className}`} 
+    style={{ color: '#ffe4e6' }}
+  >
+    <path d="M50 15 C30 15, 20 30, 25 50 C15 60, 20 80, 40 85 C50 95, 70 90, 75 75 C85 70, 85 50, 75 35 C70 20, 60 15, 50 15 Z" fill="currentColor" opacity="0.25" />
+    <path d="M50 25 C40 25, 30 35, 35 50 C28 58, 32 72, 45 75 C50 82, 65 80, 68 68 C75 65, 75 52, 68 40 C65 30, 58 25, 50 25 Z" fill="currentColor" opacity="0.4" />
+    <path d="M50 35 C45 35, 38 40, 40 50 C35 55, 38 65, 48 65 C52 70, 60 68, 62 60 C68 58, 65 48, 60 42 C58 38, 54 35, 50 35 Z" fill="currentColor" opacity="0.65" />
+    <circle cx="50" cy="50" r="5" fill="#fde047" opacity="0.8" />
+  </svg>
+);
 
 export default function App() {
   const [accepted, setAccepted] = useState(false);
   const [noBtnPosition, setNoBtnPosition] = useState({ x: 0, y: 0 });
-  const [isMobile, setIsMobile] = useState(false);
 
-  // Fonction pour faire fuir le bouton "Non"
   const moveNoButton = () => {
-    // On génère des coordonnées aléatoires pas trop loin du centre
-    const randomX = (Math.random() - 0.5) * 300;
-    const randomY = (Math.random() - 0.5) * 300;
+    const randomX = (Math.random() - 0.5) * 260;
+    const randomY = (Math.random() - 0.5) * 260;
     setNoBtnPosition({ x: randomX, y: randomY });
   };
 
-  // Action quand elle clique sur "Oui"
   const handleYes = () => {
     setAccepted(true);
-    // Explosion de confettis !
-    confetti({
-      particleCount: 150,
-      spread: 80,
-      origin: { y: 0.6 }
-    });
-    
-    // OPTIONNEL : Tu peux ajouter ici un fetch vers un webhook Discord/Telegram
-    // pour recevoir un SMS/Notification direct sur ton téléphone quand elle clique !
+    const duration = 3 * 1000;
+    const end = Date.now() + duration;
+
+    (function frame() {
+      confetti({
+        particleCount: 3,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        colors: ['#f43f5e', '#fbcfe8', '#fef08a']
+      });
+      confetti({
+        particleCount: 3,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        colors: ['#f43f5e', '#fbcfe8', '#fef08a']
+      });
+
+      if (Date.now() < end) {
+        requestAnimationFrame(frame);
+      }
+    }());
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans selection:bg-blue-200">
-      
-      {/* Container Principal style "Formulaire Officiel" */}
-      <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl shadow-xl p-8 text-slate-800 relative overflow-hidden">
-        
-        {/* Bandeau supérieur style passeport/ambassade */}
-        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-white to-red-500" />
-        
+    <div className="app-container">
+      {/* Pivoines en arrière-plan */}
+      <PeonySVG className="peony-1" />
+      <PeonySVG className="peony-2" />
+      <PeonySVG className="peony-3" />
+
+      <AnimatePresence mode="wait">
         {!accepted ? (
-          <>
-            {/* En-tête */}
-            <div className="text-center mb-8">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-400 block mb-1">
-                Ministère des Affaires Sentimentales & Internationales
-              </span>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-                DEMANDE DE VISA RELATIONNEL
+          <motion.div
+            key="form"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.5 }}
+            className="visa-card"
+          >
+            <div className="top-bar" />
+            
+            <div style={{ textAlign: 'center', paddingTop: '16px' }}>
+              <span className="subtitle">Ministère des Affaires Sentimentales & Florales</span>
+              <h1 className="serif-title">
+                Demande de Visa Relationnel <span style={{ color: '#f43f5e', fontStyle: 'italic', fontWeight: 'normal' }}>Premium</span>
               </h1>
-              <div className="h-px bg-slate-200 my-4 w-1/2 mx-auto" />
-              <p className="text-xs text-slate-500 italic">
-                Réf: FR-KR-9000KM // Fuseau : UTC+1 ⇄ UTC+9
-              </p>
-            </div>
-
-            {/* Corps du Formulaire */}
-            <div className="space-y-4 text-sm text-slate-600 mb-8">
-              <p>
-                Considérant la distance géographique de <strong>9 000 km</strong> et le décalage horaire en vigueur, il est requis de mettre à jour votre statut officiel.
-              </p>
-              <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 space-y-2">
-                <p><strong>Demandeur :</strong> Le mec en France qui attend tes messages</p>
-                <p><strong>Bénéficiaire :</strong> La meuf incroyable expatriée en Corée</p>
-                <p><strong>Type de contrat :</strong> Copains Officiels (Premium upgrade)</p>
+              <div className="divider">
+                <span className="line" />
+                <span style={{ fontSize: '14px' }}>🌸</span>
+                <span className="line" />
               </div>
-              <p className="font-semibold text-slate-800 text-center pt-2">
-                Acceptez-vous de basculer dans la version officielle ?
+              <p className="meta-info">RÉF: FR ⇄ KR // 9 000 KM // VALIDITÉ: INFINIE</p>
+            </div>
+
+            <div style={{ margin: '24px 0', color: '#475569', fontSize: '14px', lineHeight: '1.6', textAlign: 'center' }}>
+              <p style={{ fontWeight: '500' }}>
+                Considérant la distance géographique, les 7 heures de décalage et ton amour inconditionnel pour les pivoines, il est urgent de régulariser notre situation.
+              </p>
+              
+              <div className="details-box">
+                <div className="detail-row">
+                  <span className="detail-label">Demandeur</span>
+                  <span className="detail-value">Le mec en France qui attend tes appels</span>
+                </div>
+                <div className="detail-row">
+                  <span className="detail-label">Bénéficiaire</span>
+                  <span className="detail-value">La meuf incroyable expatriée en Corée 🇰🇷</span>
+                </div>
+                <div className="detail-row">
+                  <span className="detail-label">Type de contrat</span>
+                  <span className="detail-value" style={{ color: '#f43f5e' }}>Copains Officiels 💖</span>
+                </div>
+              </div>
+
+              <p className="question-text">
+                Acceptez-vous de basculer officiellement dans notre saison 1 ?
               </p>
             </div>
 
-            {/* Boutons d'action */}
-            <div className="flex items-center justify-center gap-4 min-h-[60px] relative">
-              {/* Bouton OUI */}
-              <button
+            <div className="buttons-wrapper">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={handleYes}
-                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-md transition-all transform hover:scale-105 active:scale-95"
+                className="btn-oui"
               >
-                OUI, j'accepte ! 🇰🇷✨
-              </button>
+                OUI, j'accepte ! 🌸
+              </motion.button>
 
-              {/* Bouton NON réactif */}
               <motion.button
                 animate={{ x: noBtnPosition.x, y: noBtnPosition.y }}
-                transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 14 }}
                 onMouseEnter={moveNoButton}
-                onClick={moveNoButton} // Pour le mobile (tactile)
-                className="px-6 py-3 bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium rounded-lg text-sm border border-rose-200 shadow-sm whitespace-nowrap"
+                onClick={moveNoButton}
+                className="btn-non"
               >
-                Non, c'est buggé
+                C'est trop beau pour être vrai
               </motion.button>
             </div>
-          </>
+          </motion.div>
         ) : (
-          /* Écran de succès quand elle a cliqué sur OUI */
-          <motion.div 
+          <motion.div
+            key="success"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-6"
+            transition={{ type: 'spring', duration: 0.8 }}
+            className="visa-card"
+            style={{ textAlign: 'center' }}
           >
-            <span className="text-5xl block mb-4">🎉</span>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">
-              VISA ACCORDÉ !
+            <div className="top-bar" />
+            <span className="success-icon">🌸✨</span>
+            <h2 className="serif-title" style={{ fontSize: '2.2rem', marginBottom: '16px' }}>
+              Visa Accordé !
             </h2>
-            <p className="text-sm text-slate-600 mb-6">
-              Félicitations, votre changement de statut a été validé par les autorités compétentes. L'abonnement "Copine Officielle" est activé.
+            <p style={{ color: '#475569', fontSize: '14px', marginBottom: '24px', lineHeight: '1.6' }}>
+              La demande a été traitée avec succès. L’abonnement <strong style={{ color: '#f43f5e' }}>"Copine Officielle"</strong> a bien été activé sur le réseau France-Corée.
             </p>
-            <div className="bg-emerald-50 text-emerald-800 p-4 rounded-lg text-xs font-mono space-y-1 inline-block text-left border border-emerald-100">
-              <p>✓ Avantages inclus :</p>
-              <p>• Priorité sur les messages du matin</p>
-              <p>• Droit exclusif de réclamer des mèmes à 4h du mat</p>
-              <p>• Validité : Jusqu'aux prochaines retrouvailles (et plus)</p>
+            
+            <div className="success-box">
+              <p style={{ color: '#e11d48', fontWeight: '800', marginBottom: '8px' }}>✓ Droits & Avantages inclus :</p>
+              <p style={{ margin: '4px 0' }}>• Un bouquet de pivoines garanti aux prochaines retrouvailles.</p>
+              <p style={{ margin: '4px 0' }}>• Accès VIP à mes pensées, peu importe le décalage horaire.</p>
+              <p style={{ margin: '4px 0' }}>• Un copain à l'écoute et toujours prêt à rire de tes mèmes.</p>
             </div>
             
-            {/* Un petit clin d'oeil avec un gif si tu veux */}
-            <p className="text-xs text-slate-400 mt-6 italic">
-              Un message de confirmation a été envoyé au serveur de ton copain.
+            <p className="meta-info" style={{ marginTop: '32px', fontSize: '10px', fontWeight: '600' }}>
+              Notification envoyée au serveur de ton copain en France.
             </p>
           </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </div>
   );
 }
