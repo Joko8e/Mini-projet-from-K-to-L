@@ -1,3 +1,7 @@
+Mini projet suite à une demande d'un proche pour impressionner sa copine à l'étranger.
+
+https://mini-projet-from-k-to-l-vert.vercel.app/
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
